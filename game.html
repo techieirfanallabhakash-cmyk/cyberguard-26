@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#060a14">
+<title>CYBERGUARD — Hack Quest</title>
+<meta name="claude:search" content="CYBERGUARD Hack Quest is a gamified beginner cyber security course: 31 unlockable missions across 7 zones. You do each one — type in a simulated terminal to hunt flags, scan a network and click ports, catch phishing emails, crack passwords, spot risky app permissions, pass rapid quizzes, and complete real free labs on TryHackMe, PortSwigger, OverTheWire and Hacker101. Earns XP, levels, streaks and badges with confetti. Hacker terminal theme, like a CTF game or Duolingo for hacking.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#060a14;--panel:#0b1220;--card:#0f1828;--line:#1e2b45;
+ --ink:#dfe8f5;--mut:#7d8bab;--green:#38f5a8;--cyan:#49c7ff;--amber:#ffc24a;--red:#ff5d72;--purple:#b98cff;
+ color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif;margin:0 0 .4em;line-height:1.12}
+.mono{font-family:'JetBrains Mono',monospace}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 15px;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.band{padding:clamp(18px,3vw,30px) max(5vw,14px)}.wrap{max-width:900px;margin:0 auto}
+.mut{color:var(--mut)}.sm{font-size:13px}
+a{color:var(--cyan)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@keyframes fall{to{transform:translateY(90vh) rotate(360deg);opacity:0}}
+@keyframes pop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:radial-gradient(900px 300px at 15% -20%,rgba(56,245,168,.14),transparent),linear-gradient(180deg,#0b1220,#060a14);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.hin{max-width:900px;margin:0 auto;padding:12px max(5vw,14px);display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;font-family:'Space Grotesk';font-weight:700;letter-spacing:.5px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+.stat{display:flex;gap:12px;align-items:center;font-size:12px;font-weight:600}
+.stat b{font-family:'JetBrains Mono';font-size:16px;color:var(--amber)}
+.stat .g b{color:var(--green)}.stat .p b{color:var(--purple)}
+.xpbar{height:7px;width:90px;background:#0a1120;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--cyan));transition:width .4s}
+.lang{display:flex;gap:3px;background:#0a1120;border:1px solid var(--line);border-radius:9px;padding:2px}
+.lang button{min-height:32px;padding:4px 9px;border:0;background:transparent;color:var(--mut);border-radius:7px;font-size:12px}
+.lang button[aria-pressed=true]{background:var(--cyan);color:#042;font-weight:700}
+</style>
+<header class="hero">
+ <div class="hin">
+  <div class="brand"><span class="dot"></span>HACK QUEST</div>
+  <div class="stat">
+   <span>LVL <b id="lvl">1</b></span>
+   <div class="xpbar"><i id="xpi"></i></div>
+   <span class="g">XP <b id="xp">0</b></span>
+   <span>🔥<b id="streak">0</b></span>
+   <button class="p" id="badgeBtn" style="min-height:32px;padding:4px 10px;font-size:12px">🏅 <b id="bc">0</b></button>
+  </div>
+  <div class="lang" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="hi">HI</button><button data-l="hg" aria-pressed="true">Hinglish</button></div>
+ </div>
+</header>
+
+<section class="band" style="padding-bottom:6px"><div class="wrap">
+ <h1 style="font-size:clamp(22px,5vw,32px)">31 missions. Zero reading. 🎯</h1>
+ <p class="mut sm" id="progline">Har mission tumhe karne ko kuch deta hai. Clear karo → XP + next unlock. Aao shuru karein.</p>
+</div></section>
+
+<section class="band" style="padding-top:8px"><div class="wrap" id="zones"></div></section>
+
+<footer class="band" style="text-align:center;border-top:1px solid var(--line)">
+ <p class="sm mut">CYBERGUARD Hack Quest · Real labs linked from TryHackMe, PortSwigger, OverTheWire, Hacker101. Practice only on your own devices and these legal labs. Progress saves in this browser.</p>
+</footer>
+
+<!-- overlay -->
+<div id="ov" style="display:none;position:fixed;inset:0;z-index:40;background:rgba(3,6,16,.86);overflow-y:auto">
+ <div style="max-width:720px;margin:0 auto;padding:16px max(4vw,12px) 60px">
+  <button id="ovClose" style="margin-bottom:12px">✕ Close</button>
+  <div id="ovc"></div>
+ </div>
+</div>
+<!-- badges drawer -->
+<div id="bd" style="display:none;position:fixed;inset:0;z-index:40;background:rgba(3,6,16,.9);overflow-y:auto">
+ <div style="max-width:620px;margin:0 auto;padding:18px max(4vw,12px)">
+  <button id="bdClose" style="margin-bottom:14px">✕ Close</button>
+  <h2>🏅 Badges</h2>
+  <div id="bdlist" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px"></div>
+ </div>
+</div>
+<div id="toast" style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--green);color:#042;padding:10px 18px;border-radius:30px;font-weight:700;z-index:60;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;font-family:'Space Grotesk';max-width:88vw;text-align:center"></div>
+
+<script src="missions.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>(''+s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K={done:'cg_done',xp:'cg_xp',lvl:'cg_lvl',streak:'cg_streak',last:'cg_last',badges:'cg_badges',lang:'cg_lang'};
+const get=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+const set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let done=get(K.done,[]), xp=get(K.xp,0), lvl=get(K.lvl,1), streak=get(K.streak,0), badges=get(K.badges,[]), lang=get(K.lang,'hg');
+const NEED=l=>l*100;
+let curMission=null;
+
+const BADGES={
+ first_blood:["🩸","First Blood","Pehli mission clear"],
+ lvl5:["⭐","Rising Star","Level 5 pahuncha"],
+ lvl10:["🌟","Pro Hacker","Level 10 pahuncha"],
+ streak7:["🔥","Week Warrior","7-din streak"],
+ phish_hunter:["🎣","Phish Hunter","Dono phishing missions"],
+ lab_rat:["🧪","Lab Rat","3 real labs ki"],
+ z0:["🥾","Boot Camp cleared",""],z1:["📡","Recon Range cleared",""],z2:["🌐","Web Grounds cleared",""],z3:["📱","Mobile Arena cleared",""],z4:["🛡️","Account Defense cleared",""],z5:["🔵","Blue Tower cleared",""],z6:["🏹","Bounty Hunter cleared",""]
+};
+
+function toast(t){const e=$('toast');e.textContent=t;e.style.opacity='1';e.style.transform='translateX(-50%) translateY(-6px)';clearTimeout(e._t);e._t=setTimeout(()=>{e.style.opacity='0';e.style.transform='translateX(-50%)'},1800)}
+function confetti(){const em=['🎉','✨','🎊','⚡','🟢','💥'];for(let i=0;i<22;i++){const d=document.createElement('div');d.textContent=em[i%em.length];d.style.cssText='position:fixed;top:-20px;left:'+(Math.random()*100)+'vw;font-size:'+(14+Math.random()*16)+'px;z-index:70;pointer-events:none;animation:fall '+(1.2+Math.random()*1.3)+'s linear forwards';document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}}
+function hud(){$('xp').textContent=xp;$('lvl').textContent=lvl;$('streak').textContent=streak;$('bc').textContent=badges.length;$('xpi').style.width=Math.min(100,xp/NEED(lvl)*100)+'%';
+ const total=M.length,d=done.length;$('progline').textContent=d+' / '+total+' missions clear • Level '+lvl+' • '+badges.length+' badges';}
+function award(key){if(badges.includes(key))return;badges.push(key);set(K.badges,badges);const b=BADGES[key];toast('🏅 Badge: '+b[1]);confetti()}
+function checkBadges(){
+ if(done.length>=1)award('first_blood');
+ if(lvl>=5)award('lvl5');if(lvl>=10)award('lvl10');if(streak>=7)award('streak7');
+ const phish=M.map((m,i)=>[m,i]).filter(x=>x[0].type==='phish').every(x=>done.includes(x[1]));
+ if(phish)award('phish_hunter');
+ const labs=M.map((m,i)=>i).filter(i=>M[i].type==='lab').filter(i=>done.includes(i)).length;
+ if(labs>=3)award('lab_rat');
+ ZONES.forEach((z,zi)=>{const ids=M.map((m,i)=>[m,i]).filter(x=>x[0].z===zi).map(x=>x[1]);if(ids.length&&ids.every(i=>done.includes(i)))award('z'+zi)});
+}
+function addXP(n){xp+=n;let up=false;while(xp>=NEED(lvl)){xp-=NEED(lvl);lvl++;up=true}set(K.xp,xp);set(K.lvl,lvl);if(up)toast('⚡ LEVEL UP → Lvl '+lvl);hud()}
+function unlocked(i){return i===0||done.includes(i-1)}
+function complete(i,n){
+ if(!done.includes(i)){done.push(i);set(K.done,done);
+  const today=new Date().toLocaleDateString('en-CA'),last=get(K.last,null);
+  if(last!==today){const y=new Date(Date.now()-864e5).toLocaleDateString('en-CA');streak=(last===y)?streak+1:1;set(K.streak,streak);set(K.last,today)}
+  addXP(n);confetti();checkBadges();
+ }
+ renderMap();
+ // show next button
+ const nxt=i+1;const foot=$('ovfoot');if(foot){foot.innerHTML=done.includes(i)?('<div style="color:var(--green);font-weight:700;margin:14px 0 8px">✅ Mission clear! +'+n+' XP</div>'+(nxt<M.length?'<button id="nextM" style="background:linear-gradient(90deg,var(--green),var(--cyan));color:#042;border:0;font-weight:700">Next mission →</button>':'<div class="mut">🏆 Saari missions clear! Tum legend ho.</div>')):'';if($('nextM'))$('nextM').onclick=()=>openMission(nxt)}
+}
+
+/* ---------- MAP ---------- */
+function renderMap(){
+ $('zones').innerHTML=ZONES.map((z,zi)=>{
+  const items=M.map((m,i)=>[m,i]).filter(x=>x[0].z===zi);
+  const cleared=items.every(x=>done.includes(x[1]));
+  const nodes=items.map(([m,i])=>{
+   const st=done.includes(i)?'done':(unlocked(i)?'open':'lock');
+   const ic=st==='done'?'✓':(st==='lock'?'🔒':typeIcon(m.type));
+   return '<button class="node '+st+'" data-i="'+i+'" '+(st==='lock'?'disabled':'')+'><span class="ni">'+ic+'</span><span class="nt">'+esc(m.t)+'</span><span class="nx">+'+m.xp+'</span></button>';
+  }).join('');
+  return '<div class="zone"><div class="zh" style="border-color:'+z.c+'"><span class="zi">'+z.ic+'</span><b>Zone '+(zi+1)+' — '+esc(z.n)+'</b>'+(cleared?'<span class="cl">CLEARED</span>':'')+'</div><div class="nodes">'+nodes+'</div></div>';
+ }).join('');
+ document.querySelectorAll('.node:not(.lock)').forEach(b=>b.onclick=()=>openMission(+b.dataset.i));
+ hud();
+}
+function typeIcon(t){return {terminal:'🖥️',scan:'📡',phish:'🎣',crack:'🔓',quiz:'❓',spot:'🎯',lab:'🚩',build:'🛠️'}[t]||'▶'}
+
+/* ---------- MISSION OVERLAY ---------- */
+function openMission(i){
+ if(!unlocked(i))return;curMission=i;const m=M[i];const z=ZONES[m.z];
+ const brief=m.brief?m.brief[lang]:'';
+ let html='<div class="mcard"><div class="mtop" style="border-color:'+z.c+'"><span class="mz">'+z.ic+' '+esc(z.n)+' · +'+m.xp+' XP</span><h2>'+typeIcon(m.type)+' '+esc(m.t)+'</h2>'+(brief?'<p class="mb">'+esc(brief)+'</p>':'')+'</div><div class="mbody" id="mbody"></div><div id="ovfoot"></div></div>';
+ $('ovc').innerHTML=html;$('ov').style.display='block';document.body.style.overflow='hidden';
+ const host=$('mbody');
+ ({terminal:rTerminal,scan:rScan,phish:rPhish,crack:rCrack,quiz:rQuiz,spot:rSpot,lab:rLab,build:rLab}[m.type])(host,m,i);
+ if(done.includes(i)){const f=$('ovfoot');f.innerHTML='<div style="color:var(--green);margin-top:12px">✅ Already cleared</div>'}
+}
+$('ovClose').onclick=()=>{$('ov').style.display='none';document.body.style.overflow=''};
+
+/* ---- terminal ---- */
+function rTerminal(host,m,idx){
+ let cwd=['~'];const FS={'~':JSON.parse(JSON.stringify(m.fs))};
+ host.innerHTML='<div class="term"><div class="termout" id="to"></div><div class="terminp"><span class="mono">irfan@lab:~$</span><input id="tc" class="mono" autocomplete="off" spellcheck="false" placeholder="command + Enter" aria-label="command"></div></div><div class="chips"><button data-c="help">help</button><button data-c="ls">ls</button><button data-c="ls -a">ls -a</button><button data-c="hint">hint</button></div>';
+ const o=()=>$('to');
+ function node(){let n=FS;for(const p of cwd)n=n[p];return n}
+ function line(t,cls){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=t;o().appendChild(d);o().scrollTop=o().scrollHeight}
+ function run(c){const a=c.trim().split(/\s+/),cmd=a[0],arg=a[1];line('irfan@lab:'+cwd.join('/')+'$ '+c,'u');if(!cmd)return;
+  if(cmd==='help'){line('ls, ls -a, cd <dir>, cd .., pwd, cat <file>, hint, clear','k');return}
+  if(cmd==='clear'){o().innerHTML='';return}
+  if(cmd==='pwd'){line('/'+cwd.slice(1).join('/'));return}
+  if(cmd==='hint'){line('Dot-folders hidden hote hain. ls -a, cd <folder>, cat <file> try karo.','k');return}
+  if(cmd==='ls'){const all=arg==='-a',n=node();line(Object.keys(n).filter(k=>all||!k.startsWith('.')).map(k=>typeof n[k]==='object'?k+'/':k).join('   ')||'(empty)');return}
+  if(cmd==='cd'){if(!arg||arg==='~'){cwd=['~'];return}if(arg==='..'){if(cwd.length>1)cwd.pop();return}const n=node();if(n[arg]&&typeof n[arg]==='object')cwd.push(arg);else line('cd: '+arg+': no such directory','e');return}
+  if(cmd==='cat'){const n=node(),f=n[arg];if(typeof f==='string'&&f.startsWith('file:')){const c2=f.slice(5);line(c2);if(c2.includes('FLAG{')){line('🏁 FLAG captured! Shabaash.','k');complete(idx,m.xp)}}else line('cat: '+(arg||'')+': no such file','e');return}
+  line(cmd+': command not found','e');}
+ line('CYBERGUARD shell — type "help"','k');
+ $('tc').addEventListener('keydown',e=>{if(e.key==='Enter'){run(e.target.value);e.target.value=''}});
+ host.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>run(b.dataset.c));
+}
+/* ---- scan ---- */
+function rScan(host,m,idx){
+ const PORTS=[['22','SSH','Patched — safe.',0],['80','HTTP','Web server, normal.',0],['443','HTTPS','Secure web, good.',0],['21','FTP','Anonymous login ALLOWED — weak!',1],['3306','MySQL','DB exposed, risky.',0]];
+ host.innerHTML='<button class="big" id="scan">▶ Run scan (nmap)</button><div class="scanline"><i id="sp"></i></div><div class="ports" id="pp"></div><div class="info mut" id="pi">Scan chalao, phir ports pe click karo.</div>';
+ $('scan').onclick=()=>{$('scan').disabled=true;$('scan').textContent='scanning...';
+  $('pp').innerHTML=PORTS.map((p,i)=>'<button class="port'+(p[3]?' vuln':'')+'" data-i="'+i+'" id="pt'+i+'"><b>:'+p[0]+'</b>'+p[1]+'</button>').join('');
+  let pct=0;const t=setInterval(()=>{pct+=5;$('sp').style.width=pct+'%';if(pct>=100){clearInterval(t);PORTS.forEach((_,i)=>$('pt'+i).classList.add('show'));$('scan').textContent='✓ 5 open ports';$('pi').textContent='Ports pe click karo. Weak wala dhoondho!';
+   host.querySelectorAll('.port').forEach(b=>b.onclick=()=>{const p=PORTS[+b.dataset.i];$('pi').innerHTML='<b class="mono">:'+p[0]+' '+p[1]+'</b> — '+p[2];if(p[3]){b.classList.add('found');complete(idx,m.xp)}})}},70)};
+}
+/* ---- phish ---- */
+function rPhish(host,m,idx){
+ const total=(m.from.bad?1:0)+m.lines.filter(l=>l.bad).length;let hits=0;
+ let body=m.lines.map((l,i)=>l.bad?'<span class="flag" data-i="'+i+'">'+esc(l.t)+'</span>':esc(l.t)).join('');
+ const fromHtml=m.from.bad?'<span class="flag" data-f="1">'+esc(m.from.t)+'</span>':esc(m.from.t);
+ host.innerHTML='<div class="mail"><div class="mh2">From: '+fromHtml+'</div><p>'+body+'</p></div><p class="phm">Pakde: <b id="hh">0</b> / '+total+'</p>';
+ function hit(w){hits++;$('hh').textContent=hits;toast('🚩 '+w);if(hits>=total)complete(idx,m.xp)}
+ host.querySelectorAll('.flag').forEach(f=>f.onclick=()=>{if(f.classList.contains('hit'))return;f.classList.add('hit');const w=f.dataset.f?m.from.why:m.lines[+f.dataset.i].why;hit(w)});
+}
+/* ---- crack ---- */
+function rCrack(host,m,idx){
+ host.innerHTML='<input id="pw" class="pwin mono" type="text" autocomplete="off" spellcheck="false" placeholder="password type karo..." aria-label="password"><div class="crack"><div class="ct mono" id="ct">—</div><div class="cl mut" id="cl">Type karke dekho</div></div>';
+ const COMMON=['password','123456','12345678','qwerty','abc123','india','password1'];
+ $('pw').addEventListener('input',e=>{const p=e.target.value;let pool=0;if(/[a-z]/.test(p))pool+=26;if(/[A-Z]/.test(p))pool+=26;if(/[0-9]/.test(p))pool+=10;if(/[^A-Za-z0-9]/.test(p))pool+=33;const secs=Math.pow(pool||1,p.length)/2/1e10;let txt,col;
+  if(!p){txt='—';col='var(--mut)'}else if(COMMON.includes(p.toLowerCase())){txt='instantly';col='var(--red)'}else if(secs<1){txt='< 1 second';col='var(--red)'}else if(secs<3600){txt=Math.ceil(secs)+' seconds';col='var(--red)'}else if(secs<86400){txt=Math.ceil(secs/3600)+' hours';col='var(--amber)'}else if(secs<2.6e6){txt=Math.ceil(secs/86400)+' days';col='var(--amber)'}else if(secs<3.15e7){txt=Math.ceil(secs/2.6e6)+' months';col='var(--cyan)'}else if(secs<3.15e9){txt=Math.ceil(secs/3.15e7)+' years';col='var(--green)'}else{txt='centuries 🛡️';col='var(--green)';complete(idx,m.xp)}
+  $('ct').textContent=txt;$('ct').style.color=col;$('cl').textContent=col==='var(--green)'?'Strong! Ek hacker yeh nahi tod paayega.':'Aur lamba + symbols + numbers daalo'});
+}
+/* ---- quiz ---- */
+function rQuiz(host,m,idx){
+ let qi=0;const qs=m.questions;
+ function show(){const q=qs[qi];host.innerHTML='<div class="qprog mut">Question '+(qi+1)+' / '+qs.length+'</div><p class="qq">'+esc(q.q)+'</p><div class="opts" id="op"></div><p class="why" id="wy" hidden></p>';
+  $('op').innerHTML=q.opts.map((o,i)=>'<button data-i="'+i+'">'+esc(o)+'</button>').join('');
+  host.querySelectorAll('#op button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===q.a){b.classList.add('ok');$('wy').hidden=false;$('wy').textContent='✅ '+q.why;host.querySelectorAll('#op button').forEach(x=>x.disabled=true);setTimeout(()=>{qi++;if(qi<qs.length)show();else complete(idx,m.xp)},900)}else{b.classList.add('no');b.disabled=true;$('wy').hidden=false;$('wy').textContent='❌ Galat — phir try karo'}})}
+ show();
+}
+/* ---- spot ---- */
+function rSpot(host,m,idx){
+ const need=m.items.filter(x=>x.bad).length;let found=0;
+ host.innerHTML='<p class="qq">'+esc(m.prompt)+'</p><div class="spot" id="sp2"></div><p class="phm">Pakde: <b id="sf">0</b> / '+need+'</p>';
+ $('sp2').innerHTML=m.items.map((it,i)=>'<button class="sItem" data-i="'+i+'">'+esc(it.t)+'</button>').join('');
+ host.querySelectorAll('.sItem').forEach(b=>b.onclick=()=>{const it=m.items[+b.dataset.i];if(b.classList.contains('hit')||b.classList.contains('miss'))return;if(it.bad){b.classList.add('hit');found++;$('sf').textContent=found;toast('🚩 '+it.why);if(found>=need)complete(idx,m.xp)}else{b.classList.add('miss');toast('✔️ '+it.why);setTimeout(()=>b.classList.remove('miss'),700)}});
+}
+/* ---- lab / build ---- */
+function rLab(host,m,idx){
+ const steps=m.steps.map(s=>'<li>'+esc(s)+'</li>').join('');
+ host.innerHTML=(m.link?'<a class="labbtn" href="'+esc(m.link)+'" target="_blank" rel="noopener">'+esc(m.linkText||'Open')+' ↗</a>':'')+'<ol class="steps">'+steps+'</ol><button class="big did" id="did">✅ I did it</button><p class="sm mut" style="margin-top:8px">Honesty mode — jab sach mein kar lo tabhi dabao.</p>';
+ $('did').onclick=()=>{complete(idx,m.xp)};
+}
+
+/* ---- badges drawer ---- */
+$('badgeBtn').onclick=()=>{$('bdlist').innerHTML=Object.keys(BADGES).map(k=>{const b=BADGES[k],got=badges.includes(k);return '<div class="bitem" style="opacity:'+(got?1:.35)+'"><div class="bic">'+b[0]+'</div><b>'+esc(b[1])+'</b>'+(b[2]?'<span class="mut sm">'+esc(b[2])+'</span>':'')+(got?'':'<span class="mut sm">🔒 locked</span>')+'</div>'}).join('');$('bd').style.display='block';document.body.style.overflow='hidden'};
+$('bdClose').onclick=()=>{$('bd').style.display='none';document.body.style.overflow=''};
+
+/* ---- lang ---- */
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;set(K.lang,lang);document.querySelectorAll('.lang button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.l===lang));if(curMission!=null&&$('ov').style.display==='block')openMission(curMission)});
+document.querySelectorAll('.lang button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.l===lang));
+
+renderMap();
+}
+</script>
+<style>
+.zone{margin-bottom:16px}
+.zh{display:flex;gap:9px;align-items:center;border-left:4px solid var(--line);padding:6px 0 6px 12px;font-family:'Space Grotesk';font-size:16px;margin-bottom:10px}
+.zh .zi{font-size:20px}.zh .cl{margin-left:auto;font-size:11px;color:var(--green);border:1px solid var(--green);padding:2px 8px;border-radius:20px}
+.nodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+.node{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px;border-radius:12px;background:var(--panel);min-height:84px}
+.node .ni{font-size:20px}.node .nt{font-family:'Space Grotesk';font-weight:600;font-size:14px;line-height:1.2}.node .nx{font-family:'JetBrains Mono';font-size:11px;color:var(--amber)}
+.node.done{border-color:var(--green)}.node.done .ni{color:var(--green)}
+.node.open{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan) inset}
+.node.lock{opacity:.4;cursor:not-allowed}
+.mcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.mtop{padding:16px;border-bottom:1px solid var(--line);border-left:4px solid var(--cyan)}
+.mtop .mz{font-size:12px;font-family:'JetBrains Mono';color:var(--cyan)}.mtop h2{margin:6px 0 0;font-size:20px}.mtop .mb{margin:8px 0 0;color:var(--mut);font-size:14px}
+.mbody{padding:16px}
+.term{background:#030610;border:1px solid var(--line);border-radius:12px;font-family:'JetBrains Mono';font-size:13.5px}
+.termout{padding:12px;height:220px;overflow-y:auto;white-space:pre-wrap;word-break:break-word}
+.termout .u{color:var(--green)}.termout .e{color:var(--red)}.termout .k{color:var(--cyan)}
+.terminp{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 10px}.terminp span{color:var(--green)}.terminp input{flex:1;background:transparent;border:0;color:var(--ink);font:13.5px 'JetBrains Mono';outline:none;min-height:34px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.chips button{font-family:'JetBrains Mono';font-size:12px;padding:6px 10px;min-height:0;color:var(--cyan)}
+.big{background:linear-gradient(90deg,var(--green),var(--cyan));color:#042;border:0;font-weight:700;font-family:'Space Grotesk'}
+.scanline{height:8px;background:#0a1120;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:12px 0}.scanline i{display:block;height:100%;width:0;background:var(--green);transition:width .08s}
+.ports{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.port{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:left;font-family:'JetBrains Mono';font-size:12.5px;opacity:.25;transition:opacity .3s}.port.show{opacity:1}.port.vuln{border-color:var(--red)}.port.found{border-color:var(--green)}.port b{display:block;font-size:15px;color:var(--cyan)}
+.info{margin-top:10px;background:var(--card);border-radius:10px;padding:12px;font-size:14px;min-height:18px}
+.mail{background:#fff;color:#111;border-radius:12px;padding:16px;font-size:15px;line-height:1.7}.mail .mh2{font-size:13px;color:#555;border-bottom:1px solid #eee;padding-bottom:8px;margin-bottom:10px}
+.flag{background:#fff3c4;border-bottom:2px dotted #c90;cursor:pointer;border-radius:3px;padding:0 2px}.flag.hit{background:#b6f0c8;border-bottom:2px solid #1a8}
+.phm{margin-top:10px;font-size:14px}.phm b{color:var(--green)}
+.pwin{width:100%;background:#030610;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--ink);font-size:16px}
+.crack{margin-top:12px;background:var(--card);border-radius:12px;padding:16px;text-align:center}.crack .ct{font-family:'Space Grotesk';font-size:clamp(22px,6vw,32px);font-weight:700;color:var(--mut)}.crack .cl{font-size:13px;margin-top:4px}
+.qprog{font-size:12px}.qq{font-weight:600;font-size:16px;margin:6px 0 12px}
+.opts{display:grid;gap:8px}.opts button{text-align:left}.opts button.ok{background:var(--green);color:#042;border-color:var(--green);font-weight:600}.opts button.no{background:var(--red);color:#fff;border-color:var(--red)}
+.why{font-size:14px;color:var(--mut);margin-top:10px}
+.spot{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.sItem{text-align:left;font-size:14px}.sItem.hit{background:var(--red);color:#fff;border-color:var(--red)}.sItem.miss{background:var(--amber);color:#042}
+.labbtn{display:inline-block;background:var(--cyan);color:#042;font-weight:700;text-decoration:none;padding:12px 18px;border-radius:10px;font-family:'Space Grotesk';margin-bottom:12px}
+.steps{padding-left:1.2em;margin:4px 0 14px}.steps li{margin:6px 0}
+.did{margin-top:4px}
+.bitem{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:3px;align-items:flex-start}.bitem .bic{font-size:26px}
+#nextM,.did,.big{animation:pop .3s}
+</style>
+</body>
+</html>
