@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1230">
+<title>CYBERGUARD 26</title>
+<meta name="claude:search" content="CYBERGUARD 26 is a full beginner cyber security learning website: 8 phases, 26 weeks, ~76 lessons on security basics, ethical hacking, networking, Linux, building a lab, Android internals, mobile app pentesting, social media and account security, location privacy, web and API, blue team and forensics, and getting a job. Every lesson in English, Hindi and Hinglish with a simpler re-explanation, glossary, exercise and quiz. Working password-strength checker and phishing-spotter game. Progress, notes, XP and streak saved in the browser. Dark navy dashboard, like a security bootcamp or LMS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm senior instructor, defender-first, encouraging
+   IDEA: a security operations dashboard — lessons are cleared cases
+   PICTURE: the live lesson panel is the working thing
+   COLOUR+TYPE: fixed deep-navy SOC palette (night subject, both themes); Space Grotesk + Inter, mono for commands
+   LAYOUT: one column app — map, lesson panel, phase-grouped list, tools */
+:root{
+ --bg:#0a1230;--panel:#0f1a3e;--card:#13234f;--card2:#172a5c;
+ --ink:#e9eefc;--mut:#9aa8cf;--line:#26366a;
+ --blue:#5b8bff;--green:#2dd4a7;--red:#ff5d72;--yel:#ffc94a;
+ color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif;line-height:1.1;margin:0 0 .4em;text-wrap:balance}
+h2{font-size:clamp(22px,4vw,30px)}h3{font-size:19px}
+a{color:var(--blue)}
+code,.mono{font-family:'JetBrains Mono',monospace}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px}
+button:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.band{padding:clamp(22px,3.5vw,40px) max(5vw,15px)}.wrap{max-width:980px;margin:0 auto}
+.mut{color:var(--mut)}.sm{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:linear-gradient(180deg,#0f1a3e,#0a1230);border-bottom:1px solid var(--line);padding:16px max(5vw,15px);position:sticky;top:0;z-index:9}
+.topin{max-width:980px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px}
+.logo b{font-family:'Space Grotesk';font-size:20px;letter-spacing:.5px}
+.shield{width:30px;height:34px;flex:none}
+.logo span{display:block;font-size:11px;color:var(--mut);letter-spacing:2px}
+.lang{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px}
+.lang button{min-height:36px;padding:5px 11px;border:0;background:transparent;color:var(--mut);border-radius:7px;font-size:14px}
+.lang button[aria-pressed=true]{background:var(--blue);color:#06112e;font-weight:600}
+.hud{display:flex;gap:14px;font-weight:600;font-size:13px}
+.hud b{font-family:'Space Grotesk';color:var(--yel);font-size:18px}
+.hud .g b{color:var(--green)}
+.pbar{max-width:980px;margin:12px auto 0;height:9px;background:#0a1230;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .5s}
+</style>
+<header class="top">
+ <div class="topin">
+  <div class="logo">
+   <svg class="shield" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 1 28 6v10c0 9-6 14-13 17C8 30 2 25 2 16V6z" fill="none" stroke="#2dd4a7" stroke-width="2"/><path d="M9 16l4 4 8-8" fill="none" stroke="#5b8bff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   <b>CYBERGUARD 26<span>ZERO TO MASTERY</span></b>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+   <button data-l="en">English</button><button data-l="hi">Hindi</button><button data-l="hg" aria-pressed="true">Hinglish</button>
+  </div>
+  <div class="hud"><span>XP <b id="xp">0</b></span><span class="g">Streak <b id="streak">0</b></span><span>Done <b id="dc">0</b>/<span id="tot">0</span></span></div>
+ </div>
+ <div class="pbar"><i id="pbar"></i></div>
+</header>
+
+<style>
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+.ph{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);text-align:left;width:100%}
+.ph .n{font-size:11px;letter-spacing:1px;color:var(--mut)}
+.ph b{font-family:'Space Grotesk';display:block;font-size:15px;margin:3px 0}
+.ph .wk{font-size:12px;color:var(--mut)}
+.ph .m{height:6px;background:#0a1230;border-radius:6px;margin-top:8px;overflow:hidden}.ph .m i{display:block;height:100%;background:var(--green);width:0}
+.ph[aria-current=true]{border-color:var(--blue);background:var(--card)}
+</style>
+<section class="band"><div class="wrap">
+ <h2>Course map · 8 phases · 26 weeks</h2>
+ <p class="mut sm">Kisi bhi phase pe tap karke wahan jao. Sab khula hai — par shuru hamesha Phase 1 se karna.</p>
+ <div class="map" id="map"></div>
+</div></section>
+
+<style>
+.lesson{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.lh{background:linear-gradient(180deg,#16285c,#13234f);padding:16px 18px;border-bottom:1px solid var(--line)}
+.lh .wkt{font-size:12px;letter-spacing:1px;color:var(--green);font-weight:600}
+.lh h2{margin:4px 0 0}
+.lb{padding:18px}
+.obj{background:var(--card);border-left:4px solid var(--yel);padding:11px 14px;border-radius:0 10px 10px 0;margin:0 0 16px;font-size:15px}
+.explain{font-size:17px;line-height:1.7;margin:0 0 6px}
+.simple{background:var(--card2);border:1px dashed var(--green);border-radius:12px;padding:12px 14px;margin:12px 0;font-size:16px}
+.simple b{color:var(--green);font-family:'Space Grotesk'}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.ndu{border-color:var(--green);color:var(--green)}
+h4{font-family:'Space Grotesk';font-size:13px;letter-spacing:.5px;color:var(--mut);margin:18px 0 8px;text-transform:uppercase}
+.terms{display:grid;gap:6px}
+.term{display:flex;gap:8px;font-size:15px}.term b{color:var(--blue);flex:none;min-width:110px;font-family:'Space Grotesk'}
+.ex{background:var(--card);border-radius:12px;padding:12px 14px;font-size:15px}
+.opts{display:grid;gap:8px;margin:8px 0}
+.opts button{text-align:left;padding:11px 14px}
+.opts button.ok{background:var(--green);color:#06112e;border-color:var(--green);font-weight:600}
+.opts button.no{background:var(--red);color:#fff;border-color:var(--red)}
+.why{font-size:14px;color:var(--mut);margin:6px 0 0}
+textarea{width:100%;min-height:84px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:16px/1.5 Inter,sans-serif;margin-top:6px}
+.done{background:var(--green);color:#06112e;border-color:var(--green);font-weight:700}
+.done.is{background:var(--card);color:var(--green);border-color:var(--green)}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:16px}
+.nav button{flex:1}
+</style>
+<section class="band" style="padding-top:4px"><div class="wrap">
+ <div class="lesson" id="lessonTop">
+  <div class="lh"><span class="wkt" id="lwk"></span><h2 id="lt">Loading…</h2></div>
+  <div class="lb">
+   <p class="obj" id="lobj"></p>
+   <p class="explain" id="lex"></p>
+   <div class="row"><button class="ndu" id="ndu">🤔 Samajh nahi aaya</button></div>
+   <div class="simple" id="lsimple" hidden><b>Aur aasaan:</b> <span id="lsimptxt"></span></div>
+   <h4>Zaroori shabd (glossary)</h4>
+   <div class="terms" id="lterms"></div>
+   <h4>Aaj ka kaam (practical)</h4>
+   <div class="ex" id="lexdo"></div>
+   <h4>Quiz</h4>
+   <p id="lq" style="font-weight:600"></p>
+   <div class="opts" id="lopts"></div>
+   <p class="why" id="lwhy" hidden></p>
+   <h4>Mere notes (English mein likho, practice hogi)</h4>
+   <textarea id="lnote" placeholder="Aaj maine kya seekha? 2-3 line..."></textarea>
+   <div class="nav">
+    <button id="prev">‹ Pichla</button>
+    <button class="done" id="markdone">Done ✓</button>
+    <button id="next">Agla ›</button>
+   </div>
+  </div>
+ </div>
+ <p class="sm mut" style="margin-top:10px">⚠️ Saari practice sirf apne devices, apne emulator, aur legal labs (TryHackMe, PortSwigger, OWASP apps) pe. Kisi aur ke phone ya account pe kabhi nahi.</p>
+</div></section>
+
+<style>
+details.phx{border:1px solid var(--line);border-radius:12px;margin:0 0 10px;background:var(--panel)}
+details.phx>summary{cursor:pointer;padding:13px 16px;font-family:'Space Grotesk';font-weight:600;font-size:16px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+details.phx>summary .c{font-size:12px;color:var(--green);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;padding:0 12px 14px}
+.lc{text-align:left;display:block;width:100%;padding:11px 13px;border-radius:10px;background:var(--card)}
+.lc[aria-current=true]{border-color:var(--blue)}
+.lc .k{font-size:11px;color:var(--mut);display:flex;justify-content:space-between}
+.lc b{font-family:'Space Grotesk';display:block;margin-top:3px;font-size:14px;font-weight:600}
+.lc .tick{color:var(--green)}
+</style>
+<section class="band" style="background:var(--panel)"><div class="wrap">
+ <h2>Saare lessons</h2>
+ <p class="mut sm">Phase pe tap karke uske lessons kholo.</p>
+ <div id="list"></div>
+</div></section>
+
+<style>
+.tools{display:grid;gap:16px}
+.tool{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.pw{display:flex;gap:8px;align-items:center}
+.pw input{flex:1;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;font:16px JetBrains Mono,monospace}
+.meter{height:12px;background:#060d26;border:1px solid var(--line);border-radius:8px;margin:14px 0 6px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;transition:width .3s,background .3s}
+.pwfb{font-weight:600}
+.pwtips{font-size:14px;color:var(--mut);margin:8px 0 0;padding-left:1.1em}
+.phish{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:15px}
+.phish .from{color:var(--mut);font-size:13px}
+.phish .msg{margin:8px 0}
+.phrow{display:flex;gap:8px;margin-top:10px}
+.phrow button{flex:1}
+.phfb{margin-top:10px;font-weight:600;font-size:14px}
+</style>
+<section class="band"><div class="wrap">
+ <h2>🧪 Working tools</h2>
+ <p class="mut sm">Browser ke andar hi chalte hain — kuch bhejha ya save nahi hota. Aur tools aage ke phases mein.</p>
+ <div class="tools">
+  <div class="tool">
+   <h3>🔐 Password Strength Checker</h3>
+   <div class="pw"><input id="pwin" type="text" placeholder="password type karke dekho..." autocomplete="off" spellcheck="false" aria-label="Password to test"><button id="pwtog">Example</button></div>
+   <div class="meter"><i id="pwm"></i></div>
+   <p class="pwfb" id="pwfb">Kuch type karo…</p>
+   <ul class="pwtips" id="pwtips"></ul>
+  </div>
+  <div class="tool">
+   <h3>🎣 Phishing Spotter — game</h3>
+   <p class="sm mut">Message padho aur batao: asli hai ya phishing (dhoka)?</p>
+   <div class="phish" id="phcard"></div>
+   <div class="phrow"><button id="phReal">✅ Safe lagta hai</button><button id="phFake">🚩 Phishing</button></div>
+   <p class="phfb" id="phfb"></p>
+   <p class="sm mut" id="phscore"></p>
+  </div>
+ </div>
+</div></section>
+
+<footer class="band" style="text-align:center;border-top:1px solid var(--line)">
+ <p class="sm mut">CYBERGUARD 26 · Beginner cyber security, defender-first. Yeh course completion hai, official certification (Security+, eJPT) nahi. Progress isi browser mein save hota hai.</p>
+</footer>
+
+<script src="data.js"></script>
+<script>
+{
+const esc=s=>(''+s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K={done:'cg26_done',note:'cg26_note',lang:'cg26_lang',cur:'cg26_cur',streak:'cg26_streak',last:'cg26_last'};
+const get=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+const set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let done=get(K.done,[]), notes=get(K.note,{}), lang=get(K.lang,'hg'), cur=get(K.cur,0);
+const $=id=>document.getElementById(id);
+$('tot').textContent=L.length;
+
+function phaseLessons(p){return L.map((l,i)=>[l,i]).filter(x=>x[0].ph===p)}
+function phProgress(p){const ids=phaseLessons(p).map(x=>x[1]);const d=ids.filter(i=>done.includes(i)).length;return[d,ids.length]}
+
+// course map
+function map(){
+ $('map').innerHTML=PHASES.map((p,i)=>{const[d,t]=phProgress(i);return `<button class="ph" data-p="${i}" aria-current="${L[cur].ph===i}"><span class="n">PHASE 0${i+1}</span><b>${esc(p[1])}</b><span class="wk">${esc(p[2])}</span><div class="m"><i style="width:${t?d/t*100:0}%"></i></div></button>`}).join('');
+ document.querySelectorAll('.ph').forEach(b=>b.onclick=()=>{const pl=phaseLessons(+b.dataset.p);if(pl.length){cur=pl[0][1];set(K.cur,cur);render();$('lessonTop').scrollIntoView({behavior:'smooth',block:'start'})}});
+}
+
+// lang
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;set(K.lang,lang);syncLang();render()});
+function syncLang(){document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang))}
+
+function hud(){
+ $('xp').textContent=done.length*10;
+ $('dc').textContent=done.length;
+ $('pbar').style.width=(done.length/L.length*100)+'%';
+ $('streak').textContent=get(K.streak,0);
+}
+function list(){
+ $('list').innerHTML=PHASES.map((p,pi)=>{
+  const pl=phaseLessons(pi);const[d,t]=phProgress(pi);
+  const cards=pl.map(([l,i])=>`<button class="lc" data-i="${i}" aria-current="${i===cur}"><span class="k"><span>${esc(l.wk)}</span><span class="tick">${done.includes(i)?'✓':''}</span></span><b>${esc(l.t)}</b></button>`).join('');
+  return `<details class="phx" ${L[cur].ph===pi?'open':''}><summary><span>P${pi+1} · ${esc(p[1])}</span><span class="c">${d}/${t}</span></summary><div class="grid">${cards}</div></details>`;
+ }).join('');
+ document.querySelectorAll('.lc').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;set(K.cur,cur);render();$('lessonTop').scrollIntoView({behavior:'smooth',block:'start'})});
+}
+function render(){
+ const l=L[cur];
+ $('lwk').textContent='PHASE '+(l.ph+1)+' · '+l.wk;
+ $('lt').textContent=l.t;
+ $('lobj').textContent='🎯 '+l.obj;
+ $('lex').textContent=l[lang];
+ $('lsimple').hidden=true;$('lsimptxt').textContent=l.simple;
+ $('lterms').innerHTML=l.terms.map(t=>`<div class="term"><b>${esc(t[0])}</b><span>${esc(t[1])}</span></div>`).join('');
+ $('lexdo').innerHTML=esc(l.ex);
+ $('lq').textContent=l.q;
+ $('lwhy').hidden=true;
+ $('lopts').innerHTML=l.opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('');
+ document.querySelectorAll('#lopts button').forEach(b=>b.onclick=()=>{
+  const i=+b.dataset.i;
+  document.querySelectorAll('#lopts button').forEach(x=>x.disabled=true);
+  b.classList.add(i===l.a?'ok':'no');
+  if(i!==l.a)document.querySelector('#lopts button[data-i="'+l.a+'"]').classList.add('ok');
+  $('lwhy').hidden=false;$('lwhy').textContent=(i===l.a?'✅ Sahi! ':'❌ Dhyan do. ')+l.why;
+ });
+ $('lnote').value=notes[cur]||'';
+ const md=$('markdone');
+ md.classList.toggle('is',done.includes(cur));
+ md.textContent=done.includes(cur)?'Done ✓ (phir se)':'Done ✓';
+ $('prev').disabled=cur===0;$('next').disabled=cur===L.length-1;
+ map();list();hud();
+}
+$('ndu').onclick=()=>{$('lsimple').hidden=!$('lsimple').hidden};
+$('lnote').oninput=e=>{notes[cur]=e.target.value;set(K.note,notes)};
+$('prev').onclick=()=>{if(cur>0){cur--;set(K.cur,cur);render();$('lessonTop').scrollIntoView({behavior:'smooth',block:'start'})}};
+$('next').onclick=()=>{if(cur<L.length-1){cur++;set(K.cur,cur);render();$('lessonTop').scrollIntoView({behavior:'smooth',block:'start'})}};
+$('markdone').onclick=()=>{
+ if(done.includes(cur)){done=done.filter(x=>x!==cur)}
+ else{done.push(cur);
+  const today=new Date().toLocaleDateString('en-CA');
+  const last=get(K.last,null);
+  if(last!==today){let st=get(K.streak,0);
+   const y=new Date(Date.now()-864e5).toLocaleDateString('en-CA');
+   st=(last===y)?st+1:1;set(K.streak,st);set(K.last,today);}
+ }
+ set(K.done,done);render();
+};
+
+// password tool
+const COMMON=['password','123456','12345678','qwerty','111111','abc123','iloveyou','admin','welcome','india','123456789','password1'];
+function checkPw(p){
+ const tips=[];let score=0;
+ if(p.length>=12)score+=3;else if(p.length>=8)score+=2;else if(p.length>=6)score+=1;else tips.push('Kam se kam 12 letter rakho');
+ if(/[a-z]/.test(p))score++;else tips.push('Chhote letter (a-z) daalo');
+ if(/[A-Z]/.test(p))score++;else tips.push('Bade letter (A-Z) daalo');
+ if(/[0-9]/.test(p))score++;else tips.push('Number daalo');
+ if(/[^A-Za-z0-9]/.test(p))score+=2;else tips.push('Symbol (@ # ! ?) daalo');
+ if(COMMON.includes(p.toLowerCase())){score=0;tips.unshift('Yeh bahut common password hai — seconds mein toot jaata hai!')}
+ if(/^[0-9]+$/.test(p)&&p)tips.push('Sirf numbers bahut kamzor hain');
+ const pct=Math.min(100,Math.round(score/9*100));
+ let label,color;
+ if(!p){label='Kuch type karo…';color='var(--line)'}
+ else if(pct<35){label='❌ Bahut kamzor';color='var(--red)'}
+ else if(pct<60){label='⚠️ Theek-thaak';color='var(--yel)'}
+ else if(pct<85){label='👍 Achha';color='var(--blue)'}
+ else{label='🛡️ Bahut strong!';color='var(--green)'}
+ $('pwm').style.width=pct+'%';$('pwm').style.background=color;
+ $('pwfb').textContent=label;$('pwfb').style.color=color;
+ $('pwtips').innerHTML=(p?tips:['Type karo aur live feedback dekho']).slice(0,5).map(t=>'<li>'+esc(t)+'</li>').join('');
+}
+$('pwin').oninput=e=>checkPw(e.target.value);
+$('pwtog').onclick=()=>{$('pwin').value='Tr0ub4dour&3!Kali';checkPw($('pwin').value)};
+checkPw('');
+
+// phishing game
+const PH=[
+ {from:'from: security@faceb00k-support.com',msg:'Aapka account lock ho gaya! Abhi yahan login karke verify karo warna 24 ghante mein delete.',fake:true,why:'Galat domain (faceb00k), darao-dhamkao, aur jaldi ka pressure — classic phishing.'},
+ {from:'from: no-reply@instagram.com',msg:'Aapne password reset request kiya. Agar aapne nahi kiya, to ignore kar dein.',fake:false,why:'Sahi domain, koi link-pe-click ka pressure nahi, saaf info. Yeh normal hai.'},
+ {from:'SMS: +91-98xxxx',msg:'Congrats! Aapne 25 lakh jeete. Claim ke liye apna OTP aur bank details bhejein.',fake:true,why:'Koi lottery OTP/bank details nahi maangti. OTP kabhi kisi ko mat do.'},
+ {from:'from: billing@amazon.in',msg:'Aapke order #402 ki receipt attached hai. Koi action ki zaroorat nahi.',fake:false,why:'Simple receipt, koi urgent link ya credentials ki demand nahi.'},
+ {from:'from: support@paytm-kyc-update.xyz',msg:'KYC expire! Yeh APK install karke update karo warna wallet band.',fake:true,why:'Ajeeb domain (.xyz) aur random APK install — bank/app kabhi aise APK nahi bhejti.'}
+];
+let phi=0,phscore=0,phdone=0;
+function showPh(){const c=PH[phi];$('phcard').innerHTML='<div class="from">'+esc(c.from)+'</div><div class="msg">'+esc(c.msg)+'</div>';$('phfb').textContent='';$('phReal').disabled=$('phFake').disabled=false}
+function answerPh(said){const c=PH[phi];const ok=(said==='fake')===c.fake;if(ok)phscore++;phdone++;
+ $('phfb').style.color=ok?'var(--green)':'var(--red)';$('phfb').textContent=(ok?'✅ Sahi! ':'❌ Nahi. ')+c.why;
+ $('phReal').disabled=$('phFake').disabled=true;$('phscore').textContent='Score: '+phscore+'/'+phdone;
+ setTimeout(()=>{phi=(phi+1)%PH.length;showPh()},2600);}
+$('phReal').onclick=()=>answerPh('real');$('phFake').onclick=()=>answerPh('fake');
+showPh();
+
+syncLang();render();
+}
+</script>
+</body>
+</html>
